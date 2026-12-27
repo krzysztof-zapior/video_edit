@@ -2,6 +2,7 @@
 name = "videoedit"
 version = "0.1.0"
 description = "Multi-track video editor"
+license = "MIT"
 edition = "2021"
 
 [lib]

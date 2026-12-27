@@ -429,3 +429,7 @@ sync by sound.
 - **Linux build**: WebKitGTK instead of WebView2 – check WebCodecs there (fallback: `<video>` + GStreamer),
   replace hard-coded `\` in paths, list fonts with `fc-list`, VAAPI encoders for Intel/AMD, `with_related_view`
   for the undocked viewer window; build and test on the user's distribution.
+
+## License
+
+[MIT](LICENSE) © 2026 Krzysztof Zapior
