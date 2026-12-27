@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=VideoEdit
+GenericName=Video Editor
+GenericName[pl]=Edytor wideo
+Comment=Multi-track video editor
+Comment[pl]=Wielościeżkowy edytor wideo
+Exec=videoedit %f
+Icon=dev.videoedit.app
+Terminal=false
+Categories=AudioVideo;Video;AudioVideoEditing;
+MimeType=application/x-videoedit-project;
+StartupWMClass=videoedit

@@ -24,6 +24,19 @@ cd video_edit
 npm install
 ```
 
+## Ready-made builds
+
+Every push to `release` builds a Windows installer and a Linux Flatpak bundle on GitHub:
+**Actions** → the latest *Build* run → **Artifacts**. Unpack the downloaded archive, then run the installer
+on Windows, or on Linux:
+
+```sh
+flatpak install --user VideoEdit.flatpak
+flatpak run dev.videoedit.app
+```
+
+The Flatpak brings its own FFmpeg; on Windows FFmpeg has to be on `PATH` (see Requirements).
+
 ## Running without npm
 
 Build once and use the result like any Windows program:
