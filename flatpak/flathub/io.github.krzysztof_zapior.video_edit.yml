@@ -1,0 +1,56 @@
+# Flathub manifest of VideoEdit: built from source, without network access.
+# cargo-sources.json comes from scripts/cargo-sources.py (after a change to src-tauri/Cargo.lock),
+# node-sources.json from flatpak-node-generator (after a change to package-lock.json):
+#   flatpak-node-generator npm package-lock.json -o flatpak/flathub/node-sources.json
+id: io.github.krzysztof_zapior.video_edit
+runtime: org.gnome.Platform
+runtime-version: "51"
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+  - org.freedesktop.Sdk.Extension.node24
+command: videoedit
+finish-args:
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --device=dri
+  - --socket=pulseaudio
+  # A video editor opens footage and writes projects and renders wherever the user keeps them,
+  # including other disks; the paths are stored in the project file and reopened later.
+  - --filesystem=host
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin:/usr/lib/sdk/node24/bin
+modules:
+  - name: videoedit
+    buildsystem: simple
+    build-options:
+      env:
+        CARGO_HOME: /run/build/videoedit/cargo
+        CARGO_NET_OFFLINE: "true"
+        npm_config_cache: /run/build/videoedit/flatpak-node/npm-cache
+        npm_config_offline: "true"
+        XDG_CACHE_HOME: /run/build/videoedit/flatpak-node/cache
+    build-commands:
+      # The app expects the shared code next to it (../edit-shared), so both are checked out side by side.
+      - cd video_edit && npm ci --offline
+      - cd video_edit && npm run tauri build -- --no-bundle
+      - install -Dm755 video_edit/src-tauri/target/release/videoedit /app/bin/videoedit
+      - install -Dm644 video_edit/flatpak/io.github.krzysztof_zapior.video_edit.desktop /app/share/applications/io.github.krzysztof_zapior.video_edit.desktop
+      - install -Dm644 video_edit/flatpak/io.github.krzysztof_zapior.video_edit.metainfo.xml /app/share/metainfo/io.github.krzysztof_zapior.video_edit.metainfo.xml
+      - install -Dm644 video_edit/src-tauri/linux/videoedit-project.xml /app/share/mime/packages/io.github.krzysztof_zapior.video_edit.xml
+      - install -Dm644 video_edit/src-tauri/icons/128x128.png /app/share/icons/hicolor/128x128/apps/io.github.krzysztof_zapior.video_edit.png
+      - install -Dm644 video_edit/src-tauri/icons/128x128@2x.png /app/share/icons/hicolor/256x256/apps/io.github.krzysztof_zapior.video_edit.png
+      - install -Dm644 video_edit/src-tauri/icons/icon.png /app/share/icons/hicolor/512x512/apps/io.github.krzysztof_zapior.video_edit.png
+      - install -Dm644 video_edit/LICENSE /app/share/licenses/io.github.krzysztof_zapior.video_edit/LICENSE
+    sources:
+      - type: git
+        url: https://github.com/krzysztof-zapior/video_edit.git
+        commit: 2b79fd44780bd5c5dc452585cb89ce4cfc4f1683
+        dest: video_edit
+      - type: git
+        url: https://github.com/krzysztof-zapior/edit-shared.git
+        commit: dcbfc4a6cf337f6c34a7cf74aeefe4796b4ca6b1
+        dest: edit-shared
+      - cargo-sources.json
+      - node-sources.json

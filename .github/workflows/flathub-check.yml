@@ -1,0 +1,70 @@
+# Builds the Flathub manifest (flatpak/flathub) from source the way Flathub does, and runs Flathub's
+# linter on it. Started by hand (Actions → Flathub manifest check → Run workflow) before a submission.
+name: Flathub manifest check
+
+on:
+  push:
+    branches: ["ci/**"]
+  workflow_dispatch:
+
+env:
+  APP_ID: io.github.krzysztof_zapior.video_edit
+
+jobs:
+  flathub:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Flatpak and Flathub's builder
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends flatpak dbus-daemon ostree
+          # Ubuntu 24.04 keeps unprivileged programs from creating the sandbox Flatpak builds in.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user --noninteractive -y flathub org.flatpak.Builder \
+            org.gnome.Platform//51 org.gnome.Sdk//51 \
+            org.freedesktop.Sdk.Extension.rust-stable//26.08 org.freedesktop.Sdk.Extension.node24//26.08 > install.log 2>&1 || {
+            echo "::error title=Builder install::$(tail -n 15 install.log | tr '\n' '~' | sed 's/~/%0A/g')"; exit 1; }
+      - name: Lint the manifest
+        working-directory: flatpak/flathub
+        run: |
+          flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest $APP_ID.yml > lint.log 2>&1 && echo "no findings" >> lint.log || true
+          cat lint.log
+          echo "::notice title=Manifest lint::$(tail -n 40 lint.log | tr '\n' '~' | sed 's/~/%0A/g')"
+      - name: Build from source
+        working-directory: flatpak/flathub
+        run: |
+          dbus-run-session -- flatpak run org.flatpak.Builder --force-clean --sandbox --user --install-deps-from=flathub \
+            --mirror-screenshots-url=https://dl.flathub.org/media/ --repo=repo builddir $APP_ID.yml > build.log 2>&1 || {
+            echo "::error title=Build::$(tail -n 40 build.log | tr '\n' '~' | sed 's/~/%0A/g')"; exit 1; }
+          tail -n 5 build.log
+      - name: Lint the result
+        working-directory: flatpak/flathub
+        run: |
+          # Flathub keeps its own copy of the screenshots; the linter expects that copy in the repo.
+          if [ -d builddir/files/share/app-info/media ]; then
+            ostree commit --repo=repo --canonical-permissions --branch=screenshots/x86_64 builddir/files/share/app-info/media > /dev/null
+          fi
+          flatpak run --command=flatpak-builder-lint org.flatpak.Builder repo repo > lint-repo.log 2>&1 || true
+          cat lint-repo.log
+          echo "::notice title=Repo lint::$(tail -n 40 lint-repo.log | tr '\n' '~' | sed 's/~/%0A/g')"
+      - name: Check the program inside the sandbox
+        working-directory: flatpak/flathub
+        run: |
+          flatpak build-bundle repo VideoEdit-flathub.flatpak $APP_ID --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user --noninteractive -y VideoEdit-flathub.flatpak > check.log 2>&1 && \
+          dbus-run-session -- flatpak run --devel --command=sh $APP_ID -c '
+            set -e
+            if ldd /app/bin/videoedit | grep "not found"; then echo "missing libraries"; exit 1; fi
+            ffmpeg -hide_banner -version | head -1
+            ffprobe -hide_banner -version | head -1
+            ls /app/share/applications /app/share/metainfo /app/share/icons/hicolor/512x512/apps
+          ' >> check.log 2>&1 || {
+            echo "::error title=Sandbox check::$(tail -n 25 check.log | tr '\n' '~' | sed 's/~/%0A/g')"; exit 1; }
+          echo "::notice title=Sandbox check::$(tail -n 12 check.log | tr '\n' '~' | sed 's/~/%0A/g')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VideoEdit-flathub-build
+          path: flatpak/flathub/VideoEdit-flathub.flatpak
+          if-no-files-found: error
