@@ -32,7 +32,7 @@ on Windows, or on Linux:
 
 ```sh
 flatpak install --user VideoEdit.flatpak
-flatpak run dev.videoedit.app
+flatpak run io.github.krzysztof_zapior.video_edit
 ```
 
 The Flatpak brings its own FFmpeg; on Windows FFmpeg has to be on `PATH` (see Requirements).
@@ -89,7 +89,7 @@ more than one frame); export 26–35 fps for 1080p and 1080×1920 (it was 5–10
 `<video>` elements), with every decoded frame pixel-identical to the old path.
 
 Project files are saved as `.vproj` (JSON). Caches (thumbnails, frame indexes, optimized media) live in
-`%LOCALAPPDATA%\dev.videoedit.app`.
+`%LOCALAPPDATA%\io.github.krzysztof_zapior.video_edit`.
 
 ## Keyboard shortcuts
 
@@ -373,7 +373,7 @@ project joins the list once it has been saved in our format (Ctrl+S).
 ### Autosave
 
 Every 60 s by default (Settings → Autosave), unsaved work is copied to
-`%APPDATA%\dev.videoedit.app\autosave\recovery.json`. The copy is removed when the project is saved, opened,
+`%APPDATA%\io.github.krzysztof_zapior.video_edit\autosave\recovery.json`. The copy is removed when the project is saved, opened,
 replaced or closed on purpose; if VideoEdit crashes, it offers to restore it on the next start. Your `.vproj`
 file is only ever written by an explicit save.
 

@@ -1,0 +1,54 @@
+# Flatpak of VideoEdit, packaged from an already built program:
+#   npm run tauri build -- --no-bundle
+#   flatpak-builder --user --install-deps-from=flathub --force-clean --repo=flatpak-repo flatpak-build flatpak/io.github.krzysztof_zapior.video_edit.yml
+#   flatpak build-bundle flatpak-repo VideoEdit.flatpak io.github.krzysztof_zapior.video_edit
+# The GNOME runtime brings WebKitGTK, GStreamer and the ffmpeg / ffprobe programs the editor calls.
+id: io.github.krzysztof_zapior.video_edit
+runtime: org.gnome.Platform
+runtime-version: "51"
+sdk: org.gnome.Sdk
+command: videoedit
+finish-args:
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --device=dri
+  - --socket=pulseaudio
+  # Footage, projects and renders can be anywhere the user keeps them.
+  - --filesystem=host
+# The program arrives built; there is nothing to strip or split debug info from.
+build-options:
+  strip: false
+  no-debuginfo: true
+modules:
+  - name: videoedit
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 videoedit /app/bin/videoedit
+      - install -Dm644 io.github.krzysztof_zapior.video_edit.desktop /app/share/applications/io.github.krzysztof_zapior.video_edit.desktop
+      - install -Dm644 io.github.krzysztof_zapior.video_edit.metainfo.xml /app/share/metainfo/io.github.krzysztof_zapior.video_edit.metainfo.xml
+      - install -Dm644 videoedit-project.xml /app/share/mime/packages/io.github.krzysztof_zapior.video_edit.xml
+      - install -Dm644 32x32.png /app/share/icons/hicolor/32x32/apps/io.github.krzysztof_zapior.video_edit.png
+      - install -Dm644 64x64.png /app/share/icons/hicolor/64x64/apps/io.github.krzysztof_zapior.video_edit.png
+      - install -Dm644 128x128.png /app/share/icons/hicolor/128x128/apps/io.github.krzysztof_zapior.video_edit.png
+      - install -Dm644 128x128@2x.png /app/share/icons/hicolor/256x256/apps/io.github.krzysztof_zapior.video_edit.png
+      - install -Dm644 icon.png /app/share/icons/hicolor/512x512/apps/io.github.krzysztof_zapior.video_edit.png
+    sources:
+      - type: file
+        path: ../src-tauri/target/release/videoedit
+      - type: file
+        path: io.github.krzysztof_zapior.video_edit.desktop
+      - type: file
+        path: io.github.krzysztof_zapior.video_edit.metainfo.xml
+      - type: file
+        path: ../src-tauri/linux/videoedit-project.xml
+      - type: file
+        path: ../src-tauri/icons/32x32.png
+      - type: file
+        path: ../src-tauri/icons/64x64.png
+      - type: file
+        path: ../src-tauri/icons/128x128.png
+      - type: file
+        path: ../src-tauri/icons/128x128@2x.png
+      - type: file
+        path: ../src-tauri/icons/icon.png

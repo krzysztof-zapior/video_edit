@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.krzysztof_zapior.video_edit</id>
+  <name>VideoEdit</name>
+  <summary>Edit videos on a multi-track timeline</summary>
+  <summary xml:lang="pl">Montuj filmy na wielościeżkowej osi czasu</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.krzysztof_zapior">
+    <name>Krzysztof Zapior</name>
+  </developer>
+  <description>
+    <p>VideoEdit is a free video editor for everyday videos and vertical shorts. Arrange clips on a
+      multi-track timeline, add titles and transitions, correct the colours, mix the sound and render
+      the result for the web.</p>
+    <p xml:lang="pl">VideoEdit to darmowy edytor wideo do zwykłych filmów i pionowych shortów. Układaj
+      klipy na wielościeżkowej osi czasu, dodawaj napisy i przejścia, popraw kolory, zmiksuj dźwięk
+      i wyrenderuj gotowy film do sieci.</p>
+    <ul>
+      <li>Multi-track timeline with trimming, splitting, linked sound and undo for every change</li>
+      <li xml:lang="pl">Wielościeżkowa oś czasu z przycinaniem, cięciem, połączonym dźwiękiem i cofaniem każdej zmiany</li>
+      <li>Titles, shapes, annotations and transitions with animation</li>
+      <li xml:lang="pl">Napisy, kształty, adnotacje i przejścia z animacją</li>
+      <li>Colour wheels, curves, ready-made looks, LUT files and video scopes</li>
+      <li xml:lang="pl">Koła kolorów, krzywe, gotowe style, pliki LUT i wykresy obrazu</li>
+      <li>Audio mixer with equaliser, compressor, noise reduction and a loudness meter</li>
+      <li xml:lang="pl">Mikser dźwięku z korektorem, kompresorem, odszumianiem i miernikiem głośności</li>
+      <li>Render presets for landscape, portrait and square video, with a render queue</li>
+      <li xml:lang="pl">Ustawienia renderowania dla filmów poziomych, pionowych i kwadratowych, z kolejką renderowania</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.krzysztof_zapior.video_edit.desktop</launchable>
+  <url type="homepage">https://github.com/krzysztof-zapior/video_edit</url>
+  <url type="bugtracker">https://github.com/krzysztof-zapior/video_edit/issues</url>
+  <url type="vcs-browser">https://github.com/krzysztof-zapior/video_edit</url>
+  <categories>
+    <category>AudioVideo</category>
+    <category>Video</category>
+    <category>AudioVideoEditing</category>
+  </categories>
+  <keywords>
+    <keyword>video</keyword>
+    <keyword>editor</keyword>
+    <keyword>timeline</keyword>
+    <keyword>shorts</keyword>
+  </keywords>
+  <branding>
+    <color type="primary" scheme_preference="light">#ffb27a</color>
+    <color type="primary" scheme_preference="dark">#8a3d0c</color>
+  </branding>
+  <content_rating type="oars-1.1"/>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Editing on the timeline with titles and transitions</caption>
+      <caption xml:lang="pl">Montaż na osi czasu z napisami i przejściami</caption>
+      <image>https://raw.githubusercontent.com/krzysztof-zapior/video_edit/c9518c2352f07ce1e4e7cd839fcc8c7185feb163/docs/screenshots/edit.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Colour correction with wheels, curves, looks and scopes</caption>
+      <caption xml:lang="pl">Korekcja kolorów: koła, krzywe, style i wykresy</caption>
+      <image>https://raw.githubusercontent.com/krzysztof-zapior/video_edit/c9518c2352f07ce1e4e7cd839fcc8c7185feb163/docs/screenshots/color.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Audio mixer, loudness meter and equaliser</caption>
+      <caption xml:lang="pl">Mikser dźwięku, miernik głośności i korektor</caption>
+      <image>https://raw.githubusercontent.com/krzysztof-zapior/video_edit/c9518c2352f07ce1e4e7cd839fcc8c7185feb163/docs/screenshots/audio.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Render settings with presets and a queue</caption>
+      <caption xml:lang="pl">Ustawienia renderowania z gotowymi zestawami i kolejką</caption>
+      <image>https://raw.githubusercontent.com/krzysztof-zapior/video_edit/c9518c2352f07ce1e4e7cd839fcc8c7185feb163/docs/screenshots/deliver.png</image>
+    </screenshot>
+  </screenshots>
+  <releases>
+    <release version="0.1.0" date="2026-12-27">
+      <description>
+        <p>Alpha version: simple editing, effects and export to video.</p>
+      </description>
+    </release>
+  </releases>
+</component>

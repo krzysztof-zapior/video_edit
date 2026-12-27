@@ -88,8 +88,8 @@ jobs:
       - name: Check the desktop entry and the app description
         working-directory: video_edit/flatpak
         run: |
-          desktop-file-validate dev.videoedit.app.desktop
-          appstreamcli validate --no-net dev.videoedit.app.metainfo.xml || true
+          desktop-file-validate io.github.krzysztof_zapior.video_edit.desktop
+          appstreamcli validate --no-net io.github.krzysztof_zapior.video_edit.metainfo.xml || true
       - name: Install the Flatpak runtime
         run: |
           # Ubuntu 24.04 keeps unprivileged programs from creating the sandbox Flatpak builds in.
@@ -101,14 +101,14 @@ jobs:
         working-directory: video_edit
         run: |
           flatpak-builder --user --force-clean --disable-rofiles-fuse \
-            --repo=flatpak-repo flatpak-build flatpak/dev.videoedit.app.yml > build.log 2>&1 || {
+            --repo=flatpak-repo flatpak-build flatpak/io.github.krzysztof_zapior.video_edit.yml > build.log 2>&1 || {
             echo "::error title=flatpak-builder::$(tail -n 25 build.log | tr '\n' '~' | sed 's/~/%0A/g')"; exit 1; }
-          flatpak build-bundle flatpak-repo VideoEdit.flatpak dev.videoedit.app \
+          flatpak build-bundle flatpak-repo VideoEdit.flatpak io.github.krzysztof_zapior.video_edit \
             --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo
       - name: Check the program inside the sandbox
         working-directory: video_edit
         run: |
-          flatpak-builder --run flatpak-build flatpak/dev.videoedit.app.yml sh -c '
+          flatpak-builder --run flatpak-build flatpak/io.github.krzysztof_zapior.video_edit.yml sh -c '
             set -e
             if ldd /app/bin/videoedit | grep "not found"; then echo "missing libraries"; exit 1; fi
             ffmpeg -hide_banner -version | head -1
