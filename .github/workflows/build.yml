@@ -1,5 +1,6 @@
 # Builds the Windows installer and the Linux Flatpak bundle. Both are attached to the run as
-# artifacts (Actions → the run → Artifacts).
+# artifacts (Actions → the run → Artifacts). Pushing a version tag (alfa.*, beta.* or v*) also
+# publishes them as a GitHub release, where anyone can download them.
 #
 # The shared code lives in a second repository that has to sit next to this one
 # (../edit-shared), so both are checked out side by side.
@@ -8,6 +9,7 @@ name: Build
 on:
   push:
     branches: [release, "ci/**"]
+    tags: ["alfa.*", "beta.*", "v*"]
   workflow_dispatch:
 
 env:
@@ -120,3 +122,38 @@ jobs:
           name: VideoEdit-linux-flatpak
           path: video_edit/VideoEdit.flatpak
           if-no-files-found: error
+
+  release:
+    name: Publish release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [windows, flatpak]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<'NOTES'
+          **Windows:** download `VideoEdit_*_x64-setup.exe` and run it. The installer is not signed, so
+          Windows may ask for confirmation (More info → Run anyway). FFmpeg and FFprobe have to be on `PATH`.
+
+          **Linux:** download `VideoEdit.flatpak`, then:
+
+          ```sh
+          flatpak install --user VideoEdit.flatpak
+          flatpak run io.github.krzysztof_zapior.video_edit
+          ```
+
+          The Flatpak brings its own FFmpeg.
+          NOTES
+          prerelease=""
+          case "$GITHUB_REF_NAME" in alfa.*|beta.*) prerelease="--prerelease" ;; esac
+          ls -la artifacts
+          gh release create "$GITHUB_REF_NAME" artifacts/* --repo "$GITHUB_REPOSITORY" \
+            --title "VideoEdit $GITHUB_REF_NAME" --notes-file notes.md $prerelease

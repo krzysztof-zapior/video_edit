@@ -26,9 +26,9 @@ npm install
 
 ## Ready-made builds
 
-Every push to `release` builds a Windows installer and a Linux Flatpak bundle on GitHub:
-**Actions** → the latest *Build* run → **Artifacts**. Unpack the downloaded archive, then run the installer
-on Windows, or on Linux:
+The Windows installer and the Linux Flatpak bundle of every version are on the
+[Releases](https://github.com/krzysztof-zapior/video_edit/releases) page. Run the installer on Windows,
+or on Linux:
 
 ```sh
 flatpak install --user VideoEdit.flatpak
