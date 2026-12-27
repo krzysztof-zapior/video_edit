@@ -3,6 +3,27 @@
 Multi-track desktop video editor for Windows, built with Tauri 2 (Rust) and React + TypeScript.
 The layout follows the page model of professional editors: **Media → Edit → (Color) → (Audio) → Deliver**.
 
+## Screenshots
+
+| Edit | Color |
+|---|---|
+| ![Edit page: library, viewer, inspector and timeline](docs/screenshots/edit.png) | ![Color page: scopes, wheels, curves and looks](docs/screenshots/color.png) |
+
+| Audio | Deliver |
+|---|---|
+| ![Audio page: timeline, mixer, loudness meter and equaliser](docs/screenshots/audio.png) | ![Deliver page: render settings, output preview and queue](docs/screenshots/deliver.png) |
+
+## Getting the source
+
+The code shared with the sibling app lives in a second repository, which has to sit next to this one:
+
+```sh
+git clone https://github.com/krzysztof-zapior/edit-shared.git
+git clone https://github.com/krzysztof-zapior/video_edit.git
+cd video_edit
+npm install
+```
+
 ## Running without npm
 
 Build once and use the result like any Windows program:
