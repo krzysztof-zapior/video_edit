@@ -1,0 +1,191 @@
+/* VideoEdit on top of the look shared with SlideEdit (edit-shared/src/base.css, imported first in main.tsx). */
+
+/* ---------- effects ---------- */
+
+.effect-row {
+  padding: 6px 0 8px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 6px;
+}
+
+.effect-row .section-head {
+  gap: 6px;
+}
+
+.effect-name {
+  flex: 1;
+  font-weight: 600;
+}
+
+.effect-sample {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 3px;
+  background: linear-gradient(135deg, #3b4a66, #1f2533);
+  overflow: hidden;
+}
+
+.effect-sample::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.effect-sample.punch::after {
+  inset: 18% 24%;
+  border: 2px solid #ffd400;
+  border-radius: 3px;
+  box-shadow: 0 0 0 6px rgba(255, 212, 0, 0.25);
+}
+
+.effect-sample.shake::after {
+  inset: 26% 30%;
+  border: 2px solid #fff;
+  border-radius: 3px;
+  box-shadow: 5px -3px 0 rgba(255, 255, 255, 0.35), -5px 3px 0 rgba(255, 255, 255, 0.2);
+}
+
+.effect-sample.flash::after {
+  background: radial-gradient(circle, #fff 0%, rgba(255, 255, 255, 0.6) 35%, transparent 70%);
+}
+
+.effect-sample.vignette::after {
+  background: radial-gradient(circle, transparent 35%, rgba(0, 0, 0, 0.85) 80%);
+}
+
+.effect-sample.grain::after {
+  background:
+    repeating-linear-gradient(37deg, rgba(255, 255, 255, 0.18) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(-53deg, rgba(0, 0, 0, 0.3) 0 1px, transparent 1px 4px);
+}
+
+.effect-sample.blur::after {
+  inset: 20% 25%;
+  border-radius: 6px;
+  background: #9fb2d8;
+  filter: blur(5px);
+}
+
+/* ---------- full-screen viewer (P) ---------- */
+
+.panel.viewer.cinema {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  border: 0;
+  border-radius: 0;
+  background: #000;
+}
+
+.viewer.cinema .panel-head,
+.viewer.cinema .transport,
+.viewer.cinema .marks-info {
+  display: none;
+}
+
+.viewer.cinema .viewer-stage {
+  padding: 0;
+  background: #000;
+}
+
+.viewer.cinema .viewer-stage canvas {
+  box-shadow: none;
+}
+
+/* Library tabs: tighter, and scroll sideways rather than cut off when the panel is narrow. */
+.media-pool .panel-tabs {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.media-pool .panel-tabs button {
+  flex: none;
+  padding: 0 5px;
+  font-size: 11.5px;
+}
+
+/* ---------- closed area drawn over the viewer ---------- */
+
+.viewer-stage svg.area-draw {
+  position: absolute;
+  z-index: 3;
+  cursor: crosshair;
+  touch-action: none;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.area-draft {
+  fill: rgba(255, 212, 0, 0.25);
+  stroke: #fff;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 3;
+}
+
+.area-corner {
+  fill: #fff;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.area-corner.first {
+  fill: var(--accent);
+}
+
+.shape-sample.area::before {
+  inset: 18% 22%;
+  background: rgba(255, 212, 0, 0.3);
+  border: 2px solid #ffd400;
+  clip-path: polygon(0% 60%, 30% 0%, 85% 15%, 100% 75%, 55% 100%);
+}
+
+/* timeline waveform drawn from peak readings */
+
+.clip-wave-live {
+  position: absolute;
+  inset: 16px 0 2px 0;
+  overflow: hidden;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.clip-wave-live canvas {
+  position: absolute;
+  top: 0;
+  height: 100%;
+}
+
+.clip.label-clip .clip-wave-live {
+  filter: brightness(1.15);
+}
+
+/* ---------- lines from point to point ---------- */
+
+.line-draft {
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+  filter: drop-shadow(0 0 1px #000);
+}
+
+.line-end-handle {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1.5px solid var(--accent);
+  cursor: move;
+  z-index: 1;
+}
+
+.line-end-handle.tip {
+  background: var(--accent);
+  border-color: #fff;
+}
+
+.area-draft.open {
+  fill: none;
+}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- File type of VideoEdit projects. Copy to ~/.local/share/mime/packages, run update-mime-database
+     on ~/.local/share/mime, and add MimeType=application/x-videoedit-project; to videoedit.desktop. -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-videoedit-project">
+    <comment>VideoEdit project</comment>
+    <comment xml:lang="pl">Projekt VideoEdit</comment>
+    <sub-class-of type="application/json"/>
+    <icon name="video-editor"/>
+    <glob pattern="*.vproj" weight="80"/>
+  </mime-type>
+</mime-info>
