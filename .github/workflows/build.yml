@@ -139,7 +139,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cat > notes.md <<'NOTES'
+          # What is new: the message of the tagged commit, above the install instructions.
+          gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA" --jq .commit.message > notes.md
+          printf '\n\n## Installing\n\n' >> notes.md
+          cat >> notes.md <<'NOTES'
           **Windows:** download `VideoEdit_*_x64-setup.exe` and run it. The installer is not signed, so
           Windows may ask for confirmation (More info → Run anyway). FFmpeg and FFprobe have to be on `PATH`.
 

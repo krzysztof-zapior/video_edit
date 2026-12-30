@@ -189,3 +189,130 @@
 .area-draft.open {
   fill: none;
 }
+
+/* voiceover recording */
+.record-control {
+  display: inline-flex;
+  align-items: center;
+}
+
+.record-btn {
+  gap: 6px;
+}
+
+.record-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+.record-btn.on {
+  border-color: var(--danger);
+  background: rgba(229, 83, 75, 0.2);
+}
+
+.record-btn.on .record-dot {
+  animation: record-blink 1s steps(2, jump-none) infinite;
+}
+
+@keyframes record-blink {
+  from { opacity: 1; }
+  to { opacity: 0.25; }
+}
+
+.record-time {
+  font-variant-numeric: tabular-nums;
+}
+
+.record-more {
+  width: 26px;
+  height: 24px;
+}
+
+.mic-level {
+  margin: 8px 0;
+  font-size: 12px;
+}
+
+.mic-level input {
+  width: 100%;
+  padding: 0;
+  accent-color: var(--accent);
+}
+
+.mic-level-head {
+  display: flex;
+  justify-content: space-between;
+}
+
+.mic-meter {
+  position: relative;
+  height: 10px;
+  margin: 4px 0;
+  border-radius: 3px;
+  overflow: hidden;
+  background: linear-gradient(90deg, #2f7d55 0 70%, #4fc487 70% 90%, #e8b04b 90% 97%, var(--danger) 97%);
+}
+
+/* covers the part of the scale above the level */
+.mic-meter i {
+  position: absolute;
+  inset: 0 0 0 auto;
+  background: #101113;
+  opacity: 0.85;
+}
+
+.mic-meter b {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #fff;
+}
+
+.record-menu {
+  width: 340px;
+  overflow-y: auto;
+  padding: 8px 12px;
+}
+
+.record-menu .field {
+  margin: 6px 0;
+}
+
+.record-count {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  color: #fff;
+  text-shadow: 0 2px 16px #000;
+}
+
+.record-count b {
+  font-size: 160px;
+  line-height: 1;
+}
+
+.recording-block {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgba(229, 83, 75, 0.55);
+  border: 1px solid var(--danger);
+  pointer-events: none;
+}
+
+.recording-block canvas {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+}

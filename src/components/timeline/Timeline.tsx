@@ -47,6 +47,9 @@ import { useNoteActions } from "../useNoteActions";
 import { Icon, type IconName } from "edit-shared/Icon";
 import { ClipView } from "./ClipView";
 import { clipDragActive, HIT_CURSOR, hitTest, startClipGesture, type GestureContext } from "./gestures";
+import { useRecorder } from "../../engine/recorder";
+import { RecordControl } from "./RecordControl";
+import { RecordingBlock } from "./RecordingBlock";
 import { Ruler } from "./Ruler";
 import { TrackHeader } from "./TrackHeader";
 
@@ -132,7 +135,9 @@ export function Timeline() {
     return map;
   }, [project, notesOn]);
   const openEditor = useCallback((clip: Clip) => cmdOpenClipEditor(clip.id), []);
-  const contentWidth = Math.max((duration + TAIL) * zoom, scroll.width - HEADER_WIDTH);
+  // A recording may run past the last clip.
+  const recordedTo = useRecorder((s) => s.extent);
+  const contentWidth = Math.max((Math.max(duration, recordedTo) + TAIL) * zoom, scroll.width - HEADER_WIDTH);
   const selected = useMemo(() => new Set(selection), [selection]);
   const mediaById = useMemo(() => new Map(media.map((m) => [m.id, m])), [media]);
 
@@ -446,6 +451,7 @@ export function Timeline() {
           <button className="btn small" onClick={() => st().edit((d) => void addTrack(d, "audio"))}>
             <Icon name="plus" size={12} /> {t("timeline.audioTrack")}
           </button>
+          <RecordControl />
           <span className="sep" />
           <button
             className={"icon-btn " + (notesVisible ? "active" : "")}
@@ -709,6 +715,7 @@ function TrackRow(props: TrackRowProps) {
           );
         })}
         {notes && <NoteFlags notes={notes} zoom={zoom} />}
+        {track.kind === "audio" && <RecordingBlock trackId={track.id} zoom={zoom} />}
         {ghost && (
           <div
             className={`drop-ghost ${ghost.ok ? "" : "invalid"} ${ghost.insert ? "insert" : ""}`}

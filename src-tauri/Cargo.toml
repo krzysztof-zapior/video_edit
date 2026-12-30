@@ -19,10 +19,18 @@ edit-shared = { path = "../../edit-shared/rust" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tungstenite = { version = "0.30", default-features = false, features = ["handshake"] }
+# Noise suppression of recordings: RNNoise, the method OBS uses.
+nnnoiseless = { version = "0.5.2", default-features = false }
 
 # The GTK clipboard: WebKitGTK hides pasted images from the page's paste event.
 [target.'cfg(target_os = "linux")'.dependencies]
 gtk = "0.18"
+# libpulse is opened at run time, so building needs no extra system packages.
+libloading = "0.8"
+
+# Microphone capture on Windows (WASAPI).
+[target.'cfg(windows)'.dependencies]
+cpal = "0.18"
 
 # Debug info for dependencies is gigabytes nobody reads; keep line numbers for our own code.
 [profile.dev]

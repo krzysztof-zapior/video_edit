@@ -22,6 +22,8 @@ interface Bus {
 let ctx: AudioContext | null = null;
 let master: { gain: GainNode; meterL: AnalyserNode; meterR: AnalyserNode } | null = null;
 const buses = new Map<string, Bus>();
+/** The project is silenced while recording a voiceover without headphones. */
+let silenced = false;
 
 export function audioContext() {
   ctx ??= new AudioContext({ latencyHint: "interactive" });
@@ -86,6 +88,12 @@ export function trackInput(trackId: string): AudioNode {
   return bus.input;
 }
 
+/** Silences the project's sound (what is heard only, never the export). */
+export function silenceProject(on: boolean, p: Project) {
+  silenced = on;
+  syncMixer(p);
+}
+
 /** Applies the project's mixer settings to the live graph. */
 export function syncMixer(p: Project) {
   if (!ctx) return;
@@ -115,7 +123,7 @@ export function syncMixer(p: Project) {
     set(bus.makeup.gain, compOn ? Math.max(1, fromDb(comp.makeup)) : 1);
     set(bus.pan.pan, track.pan ?? 0);
   }
-  if (master) set(master.gain.gain, p.masterVolume ?? 1);
+  if (master) set(master.gain.gain, silenced ? 0 : (p.masterVolume ?? 1));
 }
 
 const scratch = new Float32Array(2048);

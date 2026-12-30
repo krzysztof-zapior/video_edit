@@ -31,6 +31,13 @@ const EDGE = 0.004;
  */
 const XFADE = 0.015;
 const TAIL = 0.1;
+/**
+ * WebKitGTK (Linux) reports no output latency, though its sound waits in a 60 ms buffer filled 40 ms
+ * at a time: measured 98 ms by recording the program's own output. Without it the picture runs
+ * ahead of the sound, and recorded voiceovers land late by as much.
+ */
+const WEBKITGTK_OUTPUT_LATENCY = 0.098;
+const isWebKitGtk = typeof navigator !== "undefined" && /Linux/.test(navigator.userAgent ?? "") && !/Chrom|Firefox/.test(navigator.userAgent);
 
 interface Voice {
   clip: Clip;
@@ -153,7 +160,7 @@ export class AudioScheduler {
   /** Delay between queuing a sound and hearing it. */
   get latency() {
     const c = audioContext();
-    return (c.baseLatency || 0) + (c.outputLatency || 0);
+    return (c.baseLatency || 0) + (c.outputLatency || (isWebKitGtk ? WEBKITGTK_OUTPUT_LATENCY : 0));
   }
 
   /** Timeline time being heard right now. */
@@ -170,7 +177,7 @@ export class AudioScheduler {
     this.stop();
     const c = audioContext();
     // A small head start lets the first chunks be queued before they are due.
-    this.anchor = { ctx: c.currentTime + 0.05 + this.latency, t, rate, perf: performance.now() };
+    this.anchor = { ctx: c.currentTime + 0.05 + (c.baseLatency || 0) + (c.outputLatency || 0), t, rate, perf: performance.now() };
     this.project = p;
     this.running = true;
     if (!this.listening) {

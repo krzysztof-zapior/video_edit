@@ -85,6 +85,10 @@ class Player {
   /** Receives small graded frames for the scopes (rows bottom-up). */
   private scopeListener: ((pixels: Uint8Array, width: number, height: number) => void) | null = null;
   private scopeFrame = 0;
+  /** Recording a voiceover: playback goes on past the end of the project until it is stopped. */
+  private openEnded = false;
+  /** Told the timeline time being heard, every frame of forward playback. */
+  private clockListener: ((t: number) => void) | null = null;
   private cacheMs = decoderCacheSeconds() > 0 ? decoderCacheSeconds() * 1000 : Infinity;
 
   constructor() {
@@ -108,8 +112,12 @@ class Player {
         this.audio.stop();
         this.rate = 1;
         this.holdAt = null;
+        this.openEnded = false;
+        this.clockListener = null;
       }
       if (s.playing && s.playhead !== this.ownPlayhead && s.playhead !== prev.playhead) {
+        // A recording belongs to one stretch of the timeline: a jump ends it.
+        if (this.openEnded) queueMicrotask(() => this.pause());
         // User seeked during playback: restart the clock from there.
         this.timeStart = s.playhead;
         this.clockStart = performance.now();
@@ -266,7 +274,9 @@ class Player {
   play(rate = 1) {
     const st = useEditor.getState();
     if (st.playing && rate === this.rate) return;
-    const end = projectDuration(st.project);
+    // Another speed or direction ends a recording.
+    if (st.playing && this.openEnded) return this.pause();
+    const end = this.openEnded ? Infinity : projectDuration(st.project);
     if (end <= 0) return;
     void sharedAudioContext().resume();
     const wasPlaying = st.playing;
@@ -283,6 +293,14 @@ class Player {
     else this.audio.stop();
     st.setPlaying(true, rate);
     if (!wasPlaying) this.nextFrame(this.tick);
+  }
+
+  /** Plays from the playhead without stopping at the end of the project, for recording along. */
+  record(onClock: (t: number) => void) {
+    this.pause();
+    this.openEnded = true;
+    this.clockListener = onClock;
+    this.play();
   }
 
   /** J/L: starts playing in a direction; repeated presses double the speed. */
@@ -355,7 +373,7 @@ class Player {
       this.clockStart = performance.now();
       this.audio.start(st.project, at, this.rate);
     }
-    const end = projectDuration(st.project);
+    const end = this.openEnded ? Infinity : projectDuration(st.project);
     // Forward playback follows the audio clock, so picture and sound cannot drift apart.
     const t = this.rate > 0 ? this.audio.now() : this.timeStart + ((performance.now() - this.clockStart) / 1000) * this.rate;
     if (t >= end || (this.rate < 0 && t <= 0)) {
@@ -365,6 +383,7 @@ class Player {
       this.pause();
       return;
     }
+    this.clockListener?.(t);
     this.ownPlayhead = t;
     st.setPlayhead(t);
     this.sync(st.project, t, true, this.rate);

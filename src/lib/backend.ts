@@ -1,5 +1,5 @@
 // Typed wrappers around the Rust commands.
-import { convertFileSrc, invoke } from "@tauri-apps/api/core";
+import { Channel, convertFileSrc, invoke } from "@tauri-apps/api/core";
 import type { MediaKind } from "edit-shared/model/project";
 
 export interface ProbeResult {
@@ -56,6 +56,9 @@ export interface ExportJob {
   audioChannels?: number;
 }
 
+/** What the recorder reports: the peak (0..1) of each 50 ms, that the microphone is overdriven (once), or why it ended. */
+export type RecordEvent = { level: number } | "clipped" | { failed: string };
+
 export const backend = {
   /** The project the program was started with (double-click on the file). */
   startupFile: () => invoke<string | null>("startup_file"),
@@ -104,6 +107,27 @@ export const backend = {
   frameServer: () => invoke<{ port: number; token: string } | null>("frame_server"),
   exportFinish: () => invoke<string>("export_finish"),
   exportCancel: () => invoke<void>("export_cancel"),
+
+  /** Microphones, without the default one; empty when they cannot be listed. */
+  recordDevices: () => invoke<{ id: string; name: string }[]>("record_devices"),
+  /** The microphone's sensitivity, dB (the system's input volume); rejects where the program cannot reach it. */
+  micVolume: (device?: string) => invoke<number>("mic_volume", { device }),
+  micSetVolume: (db: number, device?: string) => invoke<void>("mic_set_volume", { device, db }),
+  /** Reports the microphone's levels, recording nothing; returns the function that ends it. */
+  micMonitor: (device: string | undefined, onEvent: (e: RecordEvent) => void) => {
+    const events = new Channel<RecordEvent>();
+    events.onmessage = onEvent;
+    void invoke("mic_monitor_start", { device, events });
+    return () => void invoke("mic_monitor_stop");
+  },
+  /** Records the microphone into `name` in `dir` (default: the app's "recordings" folder); resolves once sound comes in. */
+  recordStart: (o: { dir?: string; name: string; device?: string; denoise: boolean }, onEvent: (e: RecordEvent) => void) => {
+    const events = new Channel<RecordEvent>();
+    events.onmessage = onEvent;
+    return invoke<{ path: string; startedAt: number }>("record_start", { ...o, events });
+  },
+  /** Ends the recording; resolves with its length in seconds. `discard` deletes the file. */
+  recordStop: (discard = false) => invoke<number>("record_stop", { discard }),
 
   selftestConfig: () => invoke<string | null>("selftest_config"),
   selftestReport: (report: string) => invoke<void>("selftest_report", { report }),

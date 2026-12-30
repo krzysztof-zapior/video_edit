@@ -331,6 +331,17 @@ quiet stretches and speech.
   inside its rect/ellipse window with a soft edge (`REGION` shader). Its box moves, scales, rotates and
   keyframes like any shape.
 
+### Voiceover
+
+**Record** above the timeline (or R) records the microphone onto the active audio track from the playhead while the
+project plays: count-in, live waveform, R / Space / Esc to end. A take never covers existing clips (it moves to a free
+or new track) and may run past the end of the project. Files are 24-bit WAV in `recordings` next to the project.
+
+- `src-tauri/src/recorder.rs` captures through PulseAudio / PipeWire (libpulse, opened at run time) or WASAPI (`cpal`)
+  and cleans the sound with RNNoise (`nnnoiseless`), the default noise suppression of OBS, with its delay taken out.
+- The file is lined up by the capture time of its first sample against the playback clock (`src/engine/recorder.ts`).
+  Self-test: `"uiOnly": "edit", "record": { "at": 3, "seconds": 8, "device": "…" }` reports where the take landed.
+
 ### Save frame
 
 The camera icon under the viewer (Ctrl+Alt+G) renders the frame at the playhead at full size with the export's
@@ -411,6 +422,7 @@ own autosave folder.
     safe zones, loudness normalisation and LUFS meter, viewer rotation knob, Ken Burns with a turn, animated
     annotation shapes (frames, arrows, highlighter, spotlight), undockable viewer, freehand drawings (pen,
     pencil, marker) that play back the way they were drawn
+11. ✅ Voiceover: microphone straight onto a track, with count-in and RNNoise noise suppression
 
 ### Planned
 
@@ -418,9 +430,8 @@ In this order:
 
 1. **A real Short with the new features** – noise reduction, pitch, tablet-pen drawing, speed ramps and effects
    were verified by measurement only; real use comes before more features.
-2. **Voiceover**: record from the microphone straight onto a track (count-in, picture playing).
-3. **SRT import / export**: subtitles made elsewhere (e.g. YouTube) become titles on the timeline.
-4. **Motion tracking** for the blur / pixelate censor (follow a face).
+2. **SRT import / export**: subtitles made elsewhere (e.g. YouTube) become titles on the timeline.
+3. **Motion tracking** for the blur / pixelate censor (follow a face).
 
 Later: chroma key and blend modes, adjustment layer, stabilisation (FFmpeg vidstab), nested timelines and
 several sequences, saved title / animation styles, auto-reframe 16:9 → 9:16, multicam, scene-cut detection,

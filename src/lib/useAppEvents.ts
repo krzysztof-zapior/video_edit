@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import i18n from "../i18n";
 import { backend } from "./backend";
 import { nextEditPoint, player } from "../engine/player";
+import { recording, toggleRecording } from "../engine/recorder";
 import { importFiles, whenSettled } from "../media/importer";
 import { projectDuration } from "edit-shared/model/ops";
 import { useEditor } from "../store/editor";
@@ -121,6 +122,13 @@ function onKeyDown(e: KeyboardEvent) {
   const ctrl = e.ctrlKey || e.metaKey;
   const key = e.key.toLowerCase();
   const handled = () => e.preventDefault();
+
+  // While recording (or counting in) these keys only end it.
+  if (recording() && !ctrl && !e.altKey && ["r", " ", "k", "escape"].includes(key)) {
+    handled();
+    if (!e.repeat) void toggleRecording();
+    return;
+  }
 
   if (ctrl) {
     if (key === "z" && !e.shiftKey) return handled(), st.undo();
@@ -255,6 +263,8 @@ function onKeyDown(e: KeyboardEvent) {
     case "r":
       // Shift+R: freeze frame.
       if (e.shiftKey) return handled(), cmdFreezeFrame();
+      // R: record a voiceover, on the pages with the timeline.
+      if (!e.repeat && (st.page === "edit" || st.page === "audio")) return handled(), void toggleRecording();
       return;
   }
 }

@@ -11,6 +11,7 @@ import { backend } from "../lib/backend";
 import { importFiles, whenSettled } from "../media/importer";
 import { Compositor, type OutputFormat, renderCanvas } from "edit-shared/engine/compositor";
 import { player } from "../engine/player";
+import { toggleRecording, useRecorder } from "../engine/recorder";
 import { canDecode, decoderConfig, readPackets, videoIndex } from "edit-shared/engine/videoIndex";
 import { copyFrame, FrameSource, frameStats } from "edit-shared/engine/frameSource";
 import { useSeparateRecentList } from "../lib/recent";
@@ -75,6 +76,8 @@ interface Config {
   playFor?: number;
   /** With `playFor`: then jump this many seconds back while playing and log what the decoders do for 4 s. */
   seekBack?: number;
+  /** In uiOnly runs: record a voiceover from `at` for `seconds`, report where the take landed and exit. */
+  record?: { at: number; seconds: number; device?: string; denoise?: boolean; countIn?: number };
   /** In uiOnly runs: open the recent projects menu (for a screenshot). */
   showRecent?: boolean;
   /** Edit page right panel tab to open (inspector, mixer). */
@@ -550,6 +553,30 @@ async function execute(raw: string) {
         console.log(log.join("\n"));
       }
       if (cfg.showRecent) setTimeout(showRecentMenu, 1500);
+      if (cfg.record) {
+        const r = cfg.record;
+        const phase = (p: string) => new Promise<void>((ok) => {
+          const check = () => (useRecorder.getState().phase === p ? ok() : void setTimeout(check, 50));
+          check();
+        });
+        // Only for this run: the user's own settings stay as saved.
+        useRecorder.setState((s) => ({ settings: { ...s.settings, device: r.device ?? "", denoise: r.denoise ?? false, countIn: r.countIn ?? 1, syncMs: 0, playSound: true } }));
+        await new Promise((ok) => setTimeout(ok, 1500));
+        ui.setPlayhead(r.at);
+        void toggleRecording();
+        await phase("recording");
+        await new Promise((ok) => setTimeout(ok, r.seconds * 1000));
+        void toggleRecording();
+        await phase("idle");
+        const end = useEditor.getState();
+        const clip = end.project.clips.find((c) => end.selection.includes(c.id));
+        const media = clip && findMedia(end.project, clip.mediaId);
+        const c = sharedAudioContext();
+        log.push(`record: ${JSON.stringify({ path: media?.path, status: media?.status, duration: media?.duration, in: clip?.in, out: clip?.out, start: clip?.start, track: end.project.tracks.find((x) => x.id === clip?.trackId)?.name })}`);
+        log.push(`audio: ${c.state} base=${c.baseLatency} output=${c.outputLatency} toasts=${JSON.stringify(end.toasts.map((x) => x.text))}`);
+        await backend.selftestReport(`RESULT: ${clip ? "OK" : "FAILED"}\n${log.join("\n")}`);
+        return;
+      }
       if (cfg.playFor) {
         // Measured silently.
         useEditor.getState().patchProject((p) => void (p.masterVolume = 0));

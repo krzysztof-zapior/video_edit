@@ -3,6 +3,7 @@ mod export;
 pub(crate) use edit_shared::ffmpeg;
 mod frame_server;
 mod media;
+mod recorder;
 use edit_shared::{session, video_index};
 
 use tauri::{AppHandle, Manager};
@@ -184,6 +185,8 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(export::ExportState::default())
+        .manage(recorder::RecordState::default())
+        .manage(recorder::MonitorState::default())
         .setup(|app| {
             // Self-test runs keep their recovery copy apart, so they never touch the user's.
             let sub = if std::env::var_os("VIDEOEDIT_SELFTEST").is_some() { "autosave-selftest" } else { "autosave" };
@@ -234,6 +237,13 @@ pub fn run() {
             export::export_cancel,
             export::loudness_filter,
             frame_server::frame_server,
+            recorder::record_devices,
+            recorder::mic_volume,
+            recorder::mic_set_volume,
+            recorder::mic_monitor_start,
+            recorder::mic_monitor_stop,
+            recorder::record_start,
+            recorder::record_stop,
             edit_shared::fonts::system_fonts,
         ])
         .run(tauri::generate_context!())

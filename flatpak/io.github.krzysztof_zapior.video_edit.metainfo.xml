@@ -23,6 +23,8 @@
       <li xml:lang="pl">Napisy, kształty, adnotacje i przejścia z animacją</li>
       <li>Colour wheels, curves, ready-made looks, LUT files and video scopes</li>
       <li xml:lang="pl">Koła kolorów, krzywe, gotowe style, pliki LUT i wykresy obrazu</li>
+      <li>Voiceover recording straight onto a track, with noise suppression</li>
+      <li xml:lang="pl">Nagrywanie głosu prosto na ścieżkę, z tłumieniem szumów</li>
       <li>Audio mixer with equaliser, compressor, noise reduction and a loudness meter</li>
       <li xml:lang="pl">Mikser dźwięku z korektorem, kompresorem, odszumianiem i miernikiem głośności</li>
       <li>Render presets for landscape, portrait and square video, with a render queue</li>
